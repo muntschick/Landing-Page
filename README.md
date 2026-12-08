@@ -4,6 +4,7 @@ Landing-Page, in den streamlit-secrets sind die Links sowie das Zugangspw festge
 ```
 [auth]
 password = "given_password"
+access_link_token = "access-token"
 
 [[links]]
 text = "Platzhaltertext 1"
