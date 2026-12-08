@@ -42,11 +42,32 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# Passwortprüfung
+
+# Passwort- und Tokenprüfung
 def check_password():
     if st.session_state.get("authenticated", False):
         return True
 
+    # Automatischer Zugang über speziellen Token-Link
+    link_token = st.query_params.get("access_token", "")
+    correct_token = str(st.secrets["auth"].get("access_link_token", ""))
+
+    if (
+        link_token
+        and correct_token
+        and hmac.compare_digest(
+            link_token.encode("utf-8"),
+            correct_token.encode("utf-8")
+        )
+    ):
+        st.session_state["authenticated"] = True
+
+        # Token aus der Browser-URL entfernen
+        del st.query_params["access_token"]
+
+        st.rerun()
+
+    # Reguläre Anmeldung per Passwort
     st.title("🔐 Geschützter Bereich")
     st.write("Bitte geben Sie das Passwort ein, um fortzufahren.")
 
@@ -61,16 +82,18 @@ def check_password():
         )
 
     if submitted:
-        correct_password = st.secrets["auth"]["password"]
+        correct_password = str(st.secrets["auth"]["password"])
 
-        if hmac.compare_digest(password, correct_password):
+        if hmac.compare_digest(
+            password.encode("utf-8"),
+            correct_password.encode("utf-8")
+        ):
             st.session_state.authenticated = True
             st.rerun()
         else:
             st.error("Das Passwort ist leider falsch.")
 
     return False
-
 
 # Zugriffsschutz
 if not check_password():
